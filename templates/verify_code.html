@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Email - HeavyHaul Motors</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            text-align: center;
+        }
+
+        .logo {
+            margin-bottom: 30px;
+        }
+
+        .logo h1 {
+            color: #0046aa;
+            font-size: 2rem;
+        }
+
+        .logo span {
+            color: #e67e22;
+        }
+
+        .icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.8rem;
+        }
+
+        p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-warning {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .code-input-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 30px 0;
+        }
+
+        .code-input {
+            width: 50px;
+            height: 60px;
+            text-align: center;
+            font-size: 2rem;
+            font-weight: bold;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .code-input:focus {
+            outline: none;
+            border-color: #0046aa;
+            box-shadow: 0 0 0 3px rgba(0, 70, 170, 0.1);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 14px 30px;
+            background-color: #0046aa;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 10px;
+            width: 100%;
+        }
+
+        .btn:hover {
+            background-color: #003588;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background-color: #545b62;
+        }
+
+        .email-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+            font-family: monospace;
+            word-break: break-all;
+        }
+
+        .note {
+            font-size: 14px;
+            color: #888;
+            margin-top: 25px;
+            padding-top: 25px;
+            border-top: 1px solid #eee;
+        }
+
+        .links {
+            margin-top: 30px;
+        }
+
+        .links a {
+            color: #0046aa;
+            text-decoration: none;
+            font-weight: 500;
+            display: block;
+            margin: 10px 0;
+        }
+
+        .links a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 576px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            .code-input {
+                width: 45px;
+                height: 55px;
+                font-size: 1.8rem;
+            }
+
+            .btn {
+                display: block;
+                width: 100%;
+                margin: 10px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <h1>Heavy<span>Haul</span> Motors</h1>
+        </div>
+
+        <div class="icon">✉️</div>
+
+        <h2>Verify Your Email</h2>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <p>Enter the 6-digit verification code sent to:</p>
+        <div class="email-info">
+            {{ session.get('user_email', 'Your email address') }}
+        </div>
+
+        <form method="POST" action="{{ url_for('verify_code_page') }}" id="verifyForm">
+            <div class="code-input-container">
+                <input type="text" class="code-input" name="digit1" maxlength="1" pattern="[0-9]" required autofocus>
+                <input type="text" class="code-input" name="digit2" maxlength="1" pattern="[0-9]" required>
+                <input type="text" class="code-input" name="digit3" maxlength="1" pattern="[0-9]" required>
+                <input type="text" class="code-input" name="digit4" maxlength="1" pattern="[0-9]" required>
+                <input type="text" class="code-input" name="digit5" maxlength="1" pattern="[0-9]" required>
+                <input type="text" class="code-input" name="digit6" maxlength="1" pattern="[0-9]" required>
+            </div>
+            <input type="hidden" name="verification_code" id="fullCode">
+
+            <button type="submit" class="btn">Verify Email</button>
+        </form>
+
+        <form method="POST" action="{{ url_for('resend_verification_code') }}">
+            <button type="submit" class="btn btn-secondary">Resend Code</button>
+        </form>
+
+        <div class="note">
+            <p><strong>Note:</strong> Verification codes expire in 15 minutes.</p>
+        </div>
+
+        <div class="links">
+            <a href="{{ url_for('logout') }}">Cancel Registration</a>
+            <a href="{{ url_for('index') }}">← Back to Home</a>
+        </div>
+    </div>
+
+    <script>
+        // Combine individual digits into full code
+        const codeInputs = document.querySelectorAll('.code-input');
+        const fullCodeInput = document.getElementById('fullCode');
+
+        function updateFullCode() {
+            let code = '';
+            codeInputs.forEach(input => {
+                code += input.value;
+            });
+            fullCodeInput.value = code;
+        }
+
+        codeInputs.forEach((input, index) => {
+            input.addEventListener('input', function(e) {
+                // Auto-advance to next input
+                if (this.value.length === 1 && index < codeInputs.length - 1) {
+                    codeInputs[index + 1].focus();
+                }
+                updateFullCode();
+            });
+
+            input.addEventListener('keydown', function(e) {
+                // Handle backspace
+                if (e.key === 'Backspace' && !this.value && index > 0) {
+                    codeInputs[index - 1].focus();
+                }
+            });
+        });
+
+        // Auto-focus first input on load
+        codeInputs[0].focus();
+
+        // Form submission
+        document.getElementById('verifyForm').addEventListener('submit', function(e) {
+            const code = fullCodeInput.value;
+            if (code.length !== 6) {
+                e.preventDefault();
+                alert('Please enter the full 6-digit code');
+                return false;
+            }
+
+            // Disable button during submission
+            const btn = this.querySelector('.btn');
+            btn.disabled = true;
+            btn.innerHTML = 'Verifying...';
+        });
+    </script>
+</body>
+</html>

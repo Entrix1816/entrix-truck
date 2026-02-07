@@ -1,0 +1,564 @@
+<!-- templates/admin_sell_requests_list.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sell Requests - HeavyHaul Motors Admin</title>
+    <style>
+        /* Reuse styles from admin_sell_requests.html */
+        :root {
+            --primary: #0046aa;
+            --primary-dark: #003588;
+            --secondary: #e67e22;
+            --secondary-dark: #d35400;
+            --dark: #222222;
+            --gray: #444444;
+            --light-gray: #f5f7fa;
+            --white: #ffffff;
+            --shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--light-gray);
+            color: var(--gray);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Reuse admin header styles from admin_sell_requests.html */
+        .admin-header {
+            background: var(--white);
+            box-shadow: var(--shadow);
+            padding: 20px 0;
+            margin-bottom: 30px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .logo {
+            font-family: 'Roboto Condensed', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo span {
+            color: var(--secondary);
+        }
+
+        .admin-badge {
+            background: var(--secondary);
+            color: var(--white);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .admin-nav {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .admin-nav a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 5px;
+            transition: var(--transition);
+        }
+
+        .admin-nav a:hover {
+            background: var(--light-gray);
+        }
+
+        .admin-nav a.active {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .admin-nav a.logout {
+            background: #dc3545;
+            color: var(--white);
+        }
+
+        .admin-nav a.logout:hover {
+            background: #c82333;
+        }
+
+        .admin-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 16px;
+            background: var(--light-gray);
+            border-radius: 5px;
+        }
+
+        /* Page Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--light-gray);
+        }
+
+        .page-header h1 {
+            color: var(--dark);
+            font-size: 1.8rem;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            font-size: 14px;
+        }
+
+        .stat-item {
+            padding: 8px 15px;
+            background: var(--light-gray);
+            border-radius: 20px;
+        }
+
+        /* Filters */
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .filter-label {
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        select, input {
+            padding: 10px 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            min-width: 150px;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .search-box input {
+            width: 100%;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        /* Requests Table */
+        .requests-table {
+            background: var(--white);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+        }
+
+        .table-header {
+            display: grid;
+            grid-template-columns: 50px 2fr 1fr 120px 120px 120px 150px;
+            padding: 20px;
+            background: var(--light-gray);
+            font-weight: 600;
+            color: var(--dark);
+            border-bottom: 2px solid #ddd;
+        }
+
+        .table-row {
+            display: grid;
+            grid-template-columns: 50px 2fr 1fr 120px 120px 120px 150px;
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            transition: var(--transition);
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .table-row:hover {
+            background: #f8f9fa;
+        }
+
+        .table-row:last-child {
+            border-bottom: none;
+        }
+
+        /* Status badges */
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-approved {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        /* Action buttons */
+        .action-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .view-btn {
+            background: var(--primary);
+            color: white;
+        }
+
+        .view-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .page-btn {
+            padding: 8px 15px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .page-btn:hover {
+            background: var(--light-gray);
+        }
+
+        .page-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--gray);
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .table-header,
+            .table-row {
+                grid-template-columns: 40px 1fr 120px 100px 100px 100px;
+            }
+
+            .hide-on-mobile {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .page-header {
+                flex-direction: column;
+                gap: 20px;
+                align-items: flex-start;
+            }
+
+            .stats {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .filters {
+                flex-direction: column;
+            }
+
+            .filter-group {
+                width: 100%;
+            }
+
+            .search-box {
+                min-width: 100%;
+            }
+
+            .table-header,
+            .table-row {
+                grid-template-columns: 1fr;
+                gap: 10px;
+                padding: 15px;
+            }
+
+            .table-row::before {
+                content: attr(data-label);
+                font-weight: 600;
+                color: var(--dark);
+                margin-bottom: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Admin Header -->
+    <div class="admin-header">
+        <div class="container header-content">
+            <a href="{{ url_for('admin_dashboard') }}" class="logo">
+                Heavy<span>Haul</span> Motors
+                <span class="admin-badge">Admin</span>
+            </a>
+
+            <div class="admin-info">
+                <span>👑 {{ session.get('admin_email', 'Admin') }}</span>
+            </div>
+
+            <div class="admin-nav">
+                <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('admin_sell_requests') }}" class="active">Sell Requests</a>
+                <a href="{{ url_for('admin_add_truck') }}">Add Truck</a>
+                <a href="{{ url_for('buy_truck') }}">View Inventory</a>
+                <a href="{{ url_for('admin_logout') }}" class="logout">Logout</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div>
+                <h1>Sell Requests Management</h1>
+                <p>Review and approve truck listings from sellers</p>
+            </div>
+            <div class="stats">
+                <div class="stat-item">
+                    📋 Total: {{ sell_requests.total }}
+                </div>
+                <div class="stat-item" style="background: #fff3cd;">
+                    ⏱️ Pending: {{ pending_count }}
+                </div>
+                <div class="stat-item" style="background: #d4edda;">
+                    ✓ Approved: {{ approved_count }}
+                </div>
+            </div>
+
+        <!-- Filters -->
+        <form method="GET" class="filters">
+            <div class="filter-group">
+                <span class="filter-label">Status:</span>
+                <select name="status" onchange="this.form.submit()">
+                    <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All Status</option>
+                    <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+                    <option value="approved" {% if status_filter == 'approved' %}selected{% endif %}>Approved</option>
+                    <option value="rejected" {% if status_filter == 'rejected' %}selected{% endif %}>Rejected</option>
+                </select>
+            </div>
+
+            <div class="filter-group search-box">
+                <input type="text"
+                       name="search"
+                       placeholder="Search by truck title or description..."
+                       value="{{ search_query }}">
+            </div>
+
+            <button type="submit" class="btn">Apply Filters</button>
+            <a href="{{ url_for('admin_sell_requests') }}" class="btn btn-secondary">Clear</a>
+        </form>
+
+        <!-- Requests Table -->
+        <div class="requests-table">
+            {% if sell_requests.items %}
+                <div class="table-header">
+                    <div>ID</div>
+                    <div>Truck Details</div>
+                    <div class="hide-on-mobile">Seller</div>
+                    <div>Price</div>
+                    <div>Status</div>
+                    <div class="hide-on-mobile">Submitted</div>
+                    <div>Actions</div>
+                </div>
+
+                {% for request in sell_requests.items %}
+                <a href="{{ url_for('view_sell_request', request_id=request.id) }}" class="table-row">
+                    <div>#{{ request.id }}</div>
+                    <div>
+                        <strong>{{ request.truck_title }}</strong>
+                        <div style="font-size: 14px; color: var(--gray); margin-top: 5px;">
+                            {{ request.truck_type }} • {{ request.condition }}
+                        </div>
+                    </div>
+                    <div class="hide-on-mobile">
+                        {{ request.seller_name }}
+                        <div style="font-size: 12px; color: var(--gray);">
+                            {{ request.seller_email|truncate(20) }}
+                        </div>
+                    </div>
+                    <div>₦{{ "{:,.2f}".format(request.price) }}</div>
+                    <div>
+                        <span class="status-badge status-{{ request.status|lower }}">
+                            {{ request.status }}
+                        </span>
+                    </div>
+                    <div class="hide-on-mobile">
+                        {{ request.created_at.strftime('%Y-%m-%d') }}
+                    </div>
+                    <div>
+                        <span class="action-btn view-btn">View Details</span>
+                    </div>
+                </a>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon">🚚</div>
+                    <h3>No sell requests found</h3>
+                    <p>{% if search_query or status_filter != 'all' %}
+                        Try changing your filters or search terms.
+                    {% else %}
+                        No sellers have submitted trucks yet.
+                    {% endif %}</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Pagination -->
+        {% if sell_requests.pages > 1 %}
+        <div class="pagination">
+            {% if sell_requests.has_prev %}
+                <a href="{{ url_for('admin_sell_requests', page=sell_requests.prev_num, status=status_filter, search=search_query) }}"
+                   class="page-btn">← Previous</a>
+            {% endif %}
+
+            {% for page_num in sell_requests.iter_pages(left_edge=2, left_current=2, right_current=2, right_edge=2) %}
+                {% if page_num %}
+                    {% if page_num == sell_requests.page %}
+                        <span class="page-btn active">{{ page_num }}</span>
+                    {% else %}
+                        <a href="{{ url_for('admin_sell_requests', page=page_num, status=status_filter, search=search_query) }}"
+                           class="page-btn">{{ page_num }}</a>
+                    {% endif %}
+                {% else %}
+                    <span class="page-btn">...</span>
+                {% endif %}
+            {% endfor %}
+
+            {% if sell_requests.has_next %}
+                <a href="{{ url_for('admin_sell_requests', page=sell_requests.next_num, status=status_filter, search=search_query) }}"
+                   class="page-btn">Next →</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Alt+F to focus search
+            if (e.altKey && e.key === 'f') {
+                e.preventDefault();
+                document.querySelector('input[name="search"]').focus();
+            }
+
+            // Alt+D to go to dashboard
+            if (e.altKey && e.key === 'd') {
+                e.preventDefault();
+                window.location.href = "{{ url_for('admin_dashboard') }}";
+            }
+        });
+
+        // Auto-submit search on Enter
+        document.querySelector('input[name="search"]').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                this.form.submit();
+            }
+        });
+    </script>
+</body>
+</html>

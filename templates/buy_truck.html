@@ -1,0 +1,611 @@
+<!-- templates/buy_truck.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buy Trucks - HeavyHaul Motors</title>
+    <style>
+        /* Inherit existing theme colors and styles */
+        :root {
+            --primary: #0046aa;
+            --primary-dark: #003588;
+            --secondary: #e67e22;
+            --secondary-dark: #d35400;
+            --dark: #222222;
+            --gray: #444444;
+            --light-gray: #f5f7fa;
+            --white: #ffffff;
+            --shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--light-gray);
+            color: var(--gray);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header matching existing theme */
+        .page-header {
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)),
+                        url('https://images.unsplash.com/photo-1581094794329-c8112a89af12?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600');
+            background-size: cover;
+            background-position: center;
+            color: var(--white);
+            padding: 100px 0 60px;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .page-header h1 {
+            font-size: 2.8rem;
+            color: var(--white);
+            margin-bottom: 15px;
+        }
+
+        .page-header p {
+            font-size: 1.1rem;
+            max-width: 700px;
+            margin: 0 auto;
+            opacity: 0.9;
+        }
+
+        /* Filters */
+        .filters {
+            background: var(--white);
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+        }
+
+        .filter-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            align-items: end;
+        }
+
+        .filter-group {
+            margin-bottom: 0;
+        }
+
+        .filter-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        .filter-group select, .filter-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: var(--transition);
+        }
+
+        .filter-group select:focus, .filter-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* Truck Grid */
+        .truck-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .truck-card {
+            background: var(--white);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.5s forwards;
+            animation-delay: calc(var(--i) * 0.1s);
+        }
+
+        .truck-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .truck-image {
+            position: relative;
+            height: 200px;
+            overflow: hidden;
+        }
+
+        .truck-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .truck-card:hover .truck-image img {
+            transform: scale(1.05);
+        }
+
+        .condition-badge {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: var(--secondary);
+            color: var(--white);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .truck-info {
+            padding: 25px;
+        }
+
+        .truck-title {
+            font-size: 1.3rem;
+            color: var(--dark);
+            margin-bottom: 10px;
+            line-height: 1.3;
+        }
+
+        .truck-price {
+            font-size: 1.5rem;
+            color: var(--primary);
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .truck-price span {
+            font-size: 0.9rem;
+            color: var(--gray);
+            font-weight: normal;
+        }
+
+        .truck-meta {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            color: var(--gray);
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .truck-description {
+            color: var(--gray);
+            line-height: 1.6;
+            margin-bottom: 20px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* Buttons matching existing theme */
+        .btn {
+            display: inline-block;
+            padding: 12px 25px;
+            background-color: var(--secondary);
+            color: var(--white);
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 600;
+            font-size: 14px;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-align: center;
+            width: 100%;
+        }
+
+        .btn:hover {
+            background-color: var(--secondary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-view {
+            background-color: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-view:hover {
+            background-color: var(--primary);
+            color: var(--white);
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: var(--white);
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            color: #ddd;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: var(--gray);
+            max-width: 500px;
+            margin: 0 auto 25px;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 40px;
+        }
+
+        .page-link {
+            padding: 10px 18px;
+            background: var(--white);
+            color: var(--dark);
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 500;
+            transition: var(--transition);
+            border: 1px solid #ddd;
+        }
+
+        .page-link:hover {
+            background: var(--primary);
+            color: var(--white);
+            border-color: var(--primary);
+        }
+
+        .page-link.active {
+            background: var(--primary);
+            color: var(--white);
+            border-color: var(--primary);
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .page-header h1 {
+                font-size: 2.2rem;
+            }
+
+            .page-header p {
+                font-size: 1rem;
+            }
+
+            .truck-grid {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+                gap: 20px;
+            }
+
+            .filter-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .truck-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .truck-meta {
+                flex-direction: column;
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="container">
+            <h1>Buy Quality Trucks</h1>
+            <p>Browse our extensive inventory of new and pre-owned trucks. All vehicles come with comprehensive inspection reports and warranty options.</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Filters -->
+        <div class="filters">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label for="condition">Condition</label>
+                    <select id="condition" onchange="filterTrucks()">
+                        <option value="">All Conditions</option>
+                        <option value="New">Brand New</option>
+                        <option value="Fairly Used">Fairly Used</option>
+                        <option value="Used">Used</option>
+                        <option value="Refurbished">Refurbished</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="location">Location</label>
+                    <select id="location" onchange="filterTrucks()">
+                        <option value="">All Locations</option>
+                        {% set locations = [] %}
+                        {% for item in truck_data %}
+                            {% if item.truck.location not in locations %}
+                                {% set locations = locations.append(item.truck.location) %}
+                                <option value="{{ item.truck.location }}">{{ item.truck.location }}</option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="sort">Sort By</label>
+                    <select id="sort" onchange="sortTrucks()">
+                        <option value="newest">Newest First</option>
+                        <option value="price_low">Price: Low to High</option>
+                        <option value="price_high">Price: High to Low</option>
+                        <option value="name">Name: A to Z</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="search">Search Trucks</label>
+                    <input type="text" id="search" placeholder="Search by name or description..." oninput="searchTrucks()">
+                </div>
+            </div>
+        </div>
+
+        <!-- Truck Grid -->
+        <div class="truck-grid" id="truckGrid">
+            {% if truck_data %}
+                {% for item in truck_data %}
+                    <div class="truck-card" style="--i: {{ loop.index0 }}"
+                         data-condition="{{ item.truck.condition }}"
+                         data-location="{{ item.truck.location }}"
+                         data-price="{{ item.truck.price }}"
+                         data-name="{{ item.truck.name|lower }}"
+                         data-description="{{ item.truck.description|lower }}">
+                        <div class="truck-image">
+                            {% if item.primary_image %}
+                                <img src="{{ url_for('static', filename=item.primary_image.image_url) }}"
+                                     alt="{{ item.truck.name }}"
+                                     loading="lazy">
+                            {% else %}
+                                <img src="https://images.unsplash.com/photo-1581094794329-c8112a89af12?ixlib=rb-4.0.3&auto=format&fit=crop&w=600"
+                                     alt="Truck image"
+                                     loading="lazy">
+                            {% endif %}
+                            <div class="condition-badge">{{ item.truck.condition }}</div>
+                        </div>
+
+                        <div class="truck-info">
+                            <h3 class="truck-title">{{ item.truck.name }}</h3>
+
+                            <div class="truck-price">₦{{ "{:,.2f}".format(item.truck.price) }}</div>
+
+                            <div class="truck-meta">
+                                <div class="meta-item">
+                                    📍 {{ item.truck.location }}
+                                </div>
+                                <div class="meta-item">
+                                    🔢 {{ item.truck.quantity }} available
+                                </div>
+                            </div>
+
+                            <p class="truck-description">
+                                {{ item.truck.description[:150] }}{% if item.truck.description|length > 150 %}...{% endif %}
+                            </p>
+
+                            <a href="{{ url_for('truck_details', truck_id=item.truck.id) }}" class="btn btn-view">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-state-icon">🚚</div>
+                    <h3>No Trucks Available</h3>
+                    <p>Our inventory is currently empty. Check back soon for new arrivals!</p>
+                    <a href="{{ url_for('index') }}" class="btn" style="width: auto; display: inline-block; padding: 12px 30px;">
+                        Back to Home
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Pagination (if needed in future) -->
+        {% if truck_data and truck_data|length >= 12 %}
+        <div class="pagination">
+            <a href="#" class="page-link active">1</a>
+            <a href="#" class="page-link">2</a>
+            <a href="#" class="page-link">3</a>
+            <a href="#" class="page-link">→</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        // Truck filtering functionality
+        function filterTrucks() {
+            const condition = document.getElementById('condition').value.toLowerCase();
+            const location = document.getElementById('location').value.toLowerCase();
+            const truckCards = document.querySelectorAll('.truck-card');
+
+            truckCards.forEach(card => {
+                const cardCondition = card.dataset.condition.toLowerCase();
+                const cardLocation = card.dataset.location.toLowerCase();
+
+                const conditionMatch = !condition || cardCondition.includes(condition);
+                const locationMatch = !location || cardLocation.includes(location);
+
+                if (conditionMatch && locationMatch) {
+                    card.style.display = 'block';
+                    setTimeout(() => {
+                        card.style.opacity = '1';
+                        card.style.transform = 'translateY(0)';
+                    }, 50);
+                } else {
+                    card.style.opacity = '0';
+                    card.style.transform = 'translateY(20px)';
+                    setTimeout(() => {
+                        card.style.display = 'none';
+                    }, 300);
+                }
+            });
+
+            checkEmptyState();
+        }
+
+        function sortTrucks() {
+            const sortBy = document.getElementById('sort').value;
+            const truckGrid = document.getElementById('truckGrid');
+            const truckCards = Array.from(document.querySelectorAll('.truck-card'));
+
+            truckCards.sort((a, b) => {
+                switch(sortBy) {
+                    case 'price_low':
+                        return parseFloat(a.dataset.price) - parseFloat(b.dataset.price);
+                    case 'price_high':
+                        return parseFloat(b.dataset.price) - parseFloat(a.dataset.price);
+                    case 'name':
+                        return a.dataset.name.localeCompare(b.dataset.name);
+                    default: // newest
+                        return 0; // Already sorted by newest in backend
+                }
+            });
+
+            // Reorder cards in DOM
+            truckCards.forEach((card, index) => {
+                truckGrid.appendChild(card);
+                card.style.animationDelay = `${index * 0.1}s`;
+            });
+        }
+
+        function searchTrucks() {
+            const searchTerm = document.getElementById('search').value.toLowerCase();
+            const truckCards = document.querySelectorAll('.truck-card');
+
+            truckCards.forEach(card => {
+                const name = card.dataset.name;
+                const description = card.dataset.description;
+
+                const nameMatch = name.includes(searchTerm);
+                const descriptionMatch = description.includes(searchTerm);
+
+                if (nameMatch || descriptionMatch) {
+                    card.style.display = 'block';
+                    setTimeout(() => {
+                        card.style.opacity = '1';
+                        card.style.transform = 'translateY(0)';
+                    }, 50);
+                } else {
+                    card.style.opacity = '0';
+                    card.style.transform = 'translateY(20px)';
+                    setTimeout(() => {
+                        card.style.display = 'none';
+                    }, 300);
+                }
+            });
+
+            checkEmptyState();
+        }
+
+        function checkEmptyState() {
+            const visibleCards = document.querySelectorAll('.truck-card[style*="display: block"], .truck-card:not([style*="display: none"])');
+            const truckGrid = document.getElementById('truckGrid');
+            const emptyState = truckGrid.querySelector('.empty-state');
+
+            if (visibleCards.length === 0 && !emptyState) {
+                truckGrid.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🔍</div>
+                        <h3>No Trucks Found</h3>
+                        <p>No trucks match your search criteria. Try adjusting your filters.</p>
+                        <button onclick="resetFilters()" class="btn" style="width: auto; display: inline-block; padding: 12px 30px;">
+                            Reset Filters
+                        </button>
+                    </div>
+                `;
+            } else if (visibleCards.length > 0 && emptyState) {
+                emptyState.remove();
+            }
+        }
+
+        function resetFilters() {
+            document.getElementById('condition').value = '';
+            document.getElementById('location').value = '';
+            document.getElementById('search').value = '';
+
+            const truckCards = document.querySelectorAll('.truck-card');
+            truckCards.forEach(card => {
+                card.style.display = 'block';
+                setTimeout(() => {
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, 50);
+            });
+
+            checkEmptyState();
+        }
+
+        // Initialize truck cards with animation
+        document.addEventListener('DOMContentLoaded', function() {
+            const truckCards = document.querySelectorAll('.truck-card');
+            truckCards.forEach((card, index) => {
+                card.style.setProperty('--i', index);
+            });
+
+            // Add smooth scroll behavior for filter changes
+            window.addEventListener('scroll', function() {
+                const header = document.querySelector('.page-header');
+                if (window.scrollY > 100) {
+                    header.style.padding = '60px 0 40px';
+                } else {
+                    header.style.padding = '100px 0 60px';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

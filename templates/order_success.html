@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Successful - HeavyHaul Motors</title>
+    <style>
+        /* Add your CSS styles here */
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .success { background: #d4edda; color: #155724; padding: 20px; border-radius: 5px; }
+        .order-details { margin-top: 20px; padding: 20px; background: #f8f9fa; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <div class="success">
+        <h1>✅ Order Successful!</h1>
+        <p>Thank you for your purchase. Your order has been confirmed.</p>
+    </div>
+
+    <div class="order-details">
+        <h2>Order Details</h2>
+        <p><strong>Order ID:</strong> #{{ order.id }}</p>
+        <p><strong>Truck:</strong> {{ order.truck.name }}</p>
+        <p><strong>Quantity:</strong> {{ order.quantity }}</p>
+        <p><strong>Total Amount:</strong> ₦{{ "{:,.2f}".format(order.total_amount) }}</p>
+        <p><strong>Payment Method:</strong> {{ order.payment_method.replace('_', ' ').title() }}</p>
+        <p><strong>Payment Status:</strong> {{ order.payment_status.upper() }}</p>
+
+        <h3>Delivery Information</h3>
+        <p><strong>Name:</strong> {{ order.buyer_name }}</p>
+        <p><strong>Email:</strong> {{ order.buyer_email }}</p>
+        <p><strong>Phone:</strong> {{ order.buyer_phone }}</p>
+        <p><strong>Address:</strong> {{ order.delivery_address }}</p>
+        <p><strong>City/State:</strong> {{ order.delivery_city }}, {{ order.delivery_state }}</p>
+
+        <p style="margin-top: 20px;">
+            <a href="{{ url_for('buy_truck') }}" style="background: #0046aa; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">
+                Continue Shopping
+            </a>
+        </p>
+    </div>
+</body>
+</html>

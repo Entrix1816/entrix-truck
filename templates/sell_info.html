@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sell Your Truck - HeavyHaul Motors</title>
+    <!-- Include your CSS styles -->
+</head>
+<body>
+    <div class="container">
+        <h1>Sell Your Truck with HeavyHaul Motors</h1>
+        <p>Get the best value for your truck. Our process:</p>
+        <ol>
+            <li>Create an account (or login if you have one)</li>
+            <li>Verify your email</li>
+            <li>Submit truck details and photos</li>
+            <li>We review and list your truck</li>
+            <li>Get paid when it sells (70% of selling price)</li>
+        </ol>
+
+        <div style="display: flex; gap: 20px; margin-top: 40px;">
+            <a href="{{ url_for('login') }}" class="btn btn-primary">Login to Sell</a>
+            <a href="{{ url_for('register') }}" class="btn">Register to Sell</a>
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">Back to Home</a>
+        </div>
+    </div>
+</body>
+</html>

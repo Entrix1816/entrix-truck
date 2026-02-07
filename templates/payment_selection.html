@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Payment Method - HeavyHaul Motors</title>
+    <style>
+        :root {
+            --primary: #0046aa;
+            --primary-dark: #003588;
+            --secondary: #e67e22;
+            --secondary-dark: #d35400;
+            --dark: #222222;
+            --gray: #444444;
+            --light-gray: #f5f7fa;
+            --white: #ffffff;
+            --shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--light-gray);
+            color: var(--gray);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .payment-container {
+            background: var(--white);
+            border-radius: 10px;
+            padding: 40px;
+            box-shadow: var(--shadow);
+        }
+
+        .payment-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .payment-header h1 {
+            color: var(--dark);
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+
+        .payment-header p {
+            color: var(--gray);
+        }
+
+        .order-summary {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .summary-row.total {
+            border-top: 2px solid var(--dark);
+            border-bottom: none;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--dark);
+            margin-top: 10px;
+            padding-top: 15px;
+        }
+
+        /* Payment Methods */
+        .payment-methods {
+            margin-bottom: 30px;
+        }
+
+        .method-option {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 20px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .method-option:hover {
+            border-color: var(--primary);
+            background: #f8f9fa;
+        }
+
+        .method-option.selected {
+            border-color: var(--primary);
+            background: #f0f7ff;
+        }
+
+        .method-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            background: var(--light-gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            flex-shrink: 0;
+        }
+
+        .method-info {
+            flex: 1;
+        }
+
+        .method-info h3 {
+            color: var(--dark);
+            margin-bottom: 5px;
+        }
+
+        .method-info p {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .method-radio {
+            transform: scale(1.5);
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background-color: var(--secondary);
+            color: var(--white);
+            border: none;
+            border-radius: 5px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            background-color: var(--secondary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .btn-secondary {
+            background: var(--light-gray);
+            color: var(--dark);
+            margin-top: 15px;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        /* Flash Messages */
+        .flash-messages {
+            margin-bottom: 20px;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+                margin: 20px auto;
+            }
+
+            .payment-container {
+                padding: 25px;
+            }
+
+            .method-option {
+                flex-direction: column;
+                text-align: center;
+                gap: 10px;
+            }
+
+            .method-radio {
+                order: -1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Flash Messages -->
+        <div class="flash-messages">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+
+        <div class="payment-container">
+            <div class="payment-header">
+                <h1>Select Payment Method</h1>
+                <p>Choose how you would like to pay for your order</p>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="order-summary">
+                <div class="summary-row">
+                    <span>Truck:</span>
+                    <span>{{ truck.name }}</span>
+                </div>
+                <div class="summary-row">
+                    <span>Quantity:</span>
+                    <span>{{ checkout_data.quantity }}</span>
+                </div>
+                <div class="summary-row">
+                    <span>Unit Price:</span>
+                    <span>₦{{ "{:,.2f}".format(truck.price) }}</span>
+                </div>
+                <div class="summary-row total">
+                    <span>Total Amount:</span>
+                    <span>₦{{ "{:,.2f}".format(checkout_data.total_amount) }}</span>
+                </div>
+            </div>
+
+            <!-- Payment Methods -->
+            <form method="POST" action="{{ url_for('payment_selection') }}" id="paymentForm">
+                <div class="payment-methods">
+                    <!-- Pay on Delivery -->
+                    <label class="method-option" id="payOnDeliveryOption">
+                        <input type="radio"
+                               name="payment_method"
+                               value="pay_on_delivery"
+                               class="method-radio"
+                               checked>
+                        <div class="method-icon">🚚</div>
+                        <div class="method-info">
+                            <h3>Pay on Delivery</h3>
+                            <p>Pay when the truck is delivered to your location. No online payment required.</p>
+                        </div>
+                    </label>
+
+                    <!-- Paystack -->
+                    <label class="method-option" id="paystackOption">
+                        <input type="radio"
+                               name="payment_method"
+                               value="paystack"
+                               class="method-radio">
+                        <div class="method-icon">
+                            <svg width="40" height="40" viewBox="0 0 40 40">
+                                <circle cx="20" cy="20" r="20" fill="#0A459F"/>
+                                <path d="M20 10L25 20L20 30L15 20Z" fill="white"/>
+                            </svg>
+                        </div>
+                        <div class="method-info">
+                            <h3>Pay with Paystack</h3>
+                            <p>Secure online payment via card, bank transfer, or mobile money.</p>
+                        </div>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn" id="continueBtn">
+                    Continue with Selected Payment
+                </button>
+            </form>
+
+            <a href="{{ url_for('checkout_truck', truck_id=truck.id, quantity=checkout_data.quantity) }}"
+               class="btn btn-secondary">
+                ← Back to Delivery Info
+            </a>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('paymentForm');
+            const continueBtn = document.getElementById('continueBtn');
+            const paystackOption = document.getElementById('paystackOption');
+            const payOnDeliveryOption = document.getElementById('payOnDeliveryOption');
+
+            // Set initial state
+            updateSelectedOption();
+
+            // Add click handlers to payment options
+            paystackOption.addEventListener('click', () => {
+                const radio = paystackOption.querySelector('.method-radio');
+                radio.checked = true;
+                updateSelectedOption();
+            });
+
+            payOnDeliveryOption.addEventListener('click', () => {
+                const radio = payOnDeliveryOption.querySelector('.method-radio');
+                radio.checked = true;
+                updateSelectedOption();
+            });
+
+            function updateSelectedOption() {
+                // Get the selected payment method
+                const selectedRadio = document.querySelector('input[name="payment_method"]:checked');
+                const selectedMethod = selectedRadio ? selectedRadio.value : 'pay_on_delivery';
+
+                // Update visual selection
+                if (selectedMethod === 'paystack') {
+                    paystackOption.classList.add('selected');
+                    payOnDeliveryOption.classList.remove('selected');
+                    continueBtn.textContent = 'Proceed to Paystack Payment';
+                } else {
+                    payOnDeliveryOption.classList.add('selected');
+                    paystackOption.classList.remove('selected');
+                    continueBtn.textContent = 'Place Order (Pay on Delivery)';
+                }
+            }
+
+            // Note: The form will submit to {{ url_for('payment_selection') }}
+            // which is handled by your Flask route to redirect to the appropriate page
+        });
+    </script>
+</body>
+</html>

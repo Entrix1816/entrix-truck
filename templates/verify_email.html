@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Email - HeavyHaul Motors</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            text-align: center;
+        }
+
+        .logo {
+            margin-bottom: 30px;
+        }
+
+        .logo h1 {
+            color: #0046aa;
+            font-size: 2rem;
+        }
+
+        .logo span {
+            color: #e67e22;
+        }
+
+        .icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.8rem;
+        }
+
+        p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 25px;
+            font-size: 14px;
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 14px 30px;
+            background-color: #0046aa;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 10px;
+        }
+
+        .btn:hover {
+            background-color: #003588;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background-color: #545b62;
+        }
+
+        .email-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+            font-family: monospace;
+            word-break: break-all;
+        }
+
+        .note {
+            font-size: 14px;
+            color: #888;
+            margin-top: 25px;
+            padding-top: 25px;
+            border-top: 1px solid #eee;
+        }
+
+        .links {
+            margin-top: 30px;
+        }
+
+        .links a {
+            color: #0046aa;
+            text-decoration: none;
+            font-weight: 500;
+            display: block;
+            margin: 10px 0;
+        }
+
+        .links a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 576px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            .btn {
+                display: block;
+                width: 100%;
+                margin: 10px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <h1>Heavy<span>Haul</span> Motors</h1>
+        </div>
+
+        <div class="icon">✉️</div>
+
+        <h2>Verify Your Email</h2>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <p>We've sent a verification email to:</p>
+        <div class="email-info">
+            {{ session.get('user_email', 'Your email address') }}
+        </div>
+
+        <p>Please check your inbox and click the verification link to activate your account. You must verify your email before you can sell trucks with us.</p>
+
+        <p>Didn't receive the email? Check your spam folder or request a new verification link.</p>
+
+        <form method="POST" action="{{ url_for('resend_verification') }}">
+            <input type="hidden" name="user_id" value="{{ session.get('user_id') }}">
+            <button type="submit" class="btn">Resend Verification Email</button>
+        </form>
+
+        <div class="note">
+            <p><strong>Note:</strong> Verification links expire in 24 hours.</p>
+        </div>
+
+        <div class="links">
+            <a href="{{ url_for('logout') }}">Logout</a>
+            <a href="{{ url_for('index') }}">← Back to Home</a>
+        </div>
+    </div>
+
+    <script>
+        // Auto-focus resend button on load
+        document.querySelector('.btn').focus();
+
+        // Disable button temporarily after click to prevent multiple submissions
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const btn = this.querySelector('.btn');
+            btn.disabled = true;
+            btn.innerHTML = 'Sending...';
+            btn.style.opacity = '0.7';
+
+            setTimeout(() => {
+                btn.disabled = false;
+                btn.innerHTML = 'Resend Verification Email';
+                btn.style.opacity = '1';
+            }, 5000); // Re-enable after 5 seconds
+        });
+    </script>
+</body>
+</html>

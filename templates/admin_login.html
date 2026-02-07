@@ -1,0 +1,496 @@
+<!-- templates/admin_login.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - HeavyHaul Motors</title>
+    <style>
+        /* Inherit existing theme colors */
+        :root {
+            --primary: #0046aa;
+            --primary-dark: #003588;
+            --secondary: #e67e22;
+            --secondary-dark: #d35400;
+            --dark: #222222;
+            --gray: #444444;
+            --light-gray: #f5f7fa;
+            --white: #ffffff;
+            --shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--light-gray) 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 450px;
+            background: var(--white);
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo h1 {
+            color: var(--primary);
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .logo span {
+            color: var(--secondary);
+        }
+
+        .logo .admin-badge {
+            display: inline-block;
+            background: var(--secondary);
+            color: var(--white);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 5px;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .login-header h2 {
+            color: var(--dark);
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+
+        .login-header p {
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--dark);
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .input-container {
+            position: relative;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: var(--transition);
+            background: var(--white);
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0, 70, 170, 0.1);
+        }
+
+        .input-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: var(--white);
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            background: linear-gradient(135deg, var(--primary-dark) 0%, #002255 100%);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .links {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 25px;
+            border-top: 1px solid #eee;
+        }
+
+        .links a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+            transition: var(--transition);
+        }
+
+        .links a:hover {
+            color: var(--primary-dark);
+            text-decoration: underline;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 25px;
+            font-size: 14px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-warning {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .security-note {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #6c757d;
+            text-align: center;
+        }
+
+        .security-note i {
+            color: var(--secondary);
+            margin-right: 5px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .shake {
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        @media (max-width: 576px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            .logo h1 {
+                font-size: 1.6rem;
+            }
+
+            .login-header h2 {
+                font-size: 1.5rem;
+            }
+        }
+
+        /* Admin-specific styles */
+        .admin-warning {
+            background: linear-gradient(135deg, #ff6b6b 0%, #c92a2a 100%);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <h1>Heavy<span>Haul</span> Motors</h1>
+            <div class="admin-badge">Admin Portal</div>
+        </div>
+
+        <div class="admin-warning">
+            ⚠️ Restricted Access - Admin Only
+        </div>
+
+        <div class="login-header">
+            <h2>Admin Authentication</h2>
+            <p>Enter your admin credentials to continue</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('admin_login') }}" id="adminLoginForm">
+            <div class="form-group">
+                <label for="email">Admin Email</label>
+                <div class="input-container">
+                    <input type="email"
+                           id="email"
+                           name="email"
+                           required
+                           placeholder="admin@example.com"
+                           autocomplete="username"
+                           autofocus>
+                    <span class="input-icon">📧</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Admin Password</label>
+                <div class="input-container">
+                    <input type="password"
+                           id="password"
+                           name="password"
+                           required
+                           placeholder="Enter admin password"
+                           autocomplete="current-password">
+                    <span class="input-icon">🔒</span>
+                </div>
+            </div>
+
+            <button type="submit" class="btn" id="loginBtn">
+                <span id="btnText">Login as Admin</span>
+                <span id="btnLoading" style="display: none;">Authenticating...</span>
+            </button>
+        </form>
+
+        <div class="security-note">
+            <i>⚠️</i> This portal is for authorized personnel only. All activities are logged.
+        </div>
+
+        <div class="links">
+            <a href="{{ url_for('index') }}">← Back to Main Site</a>
+            <br>
+            <a href="{{ url_for('login') }}" style="font-size: 12px; color: var(--gray);">User Login</a>
+        </div>
+    </div>
+
+    <script>
+        // Form elements
+        const form = document.getElementById('adminLoginForm');
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+        const loginBtn = document.getElementById('loginBtn');
+        const btnText = document.getElementById('btnText');
+        const btnLoading = document.getElementById('btnLoading');
+
+        // Form validation
+        function validateForm() {
+            const email = emailInput.value.trim();
+            const password = passwordInput.value.trim();
+
+            // Basic validation
+            const isValid = email.includes('@') && email.includes('.') && password.length >= 1;
+
+            if (isValid) {
+                loginBtn.disabled = false;
+                return true;
+            } else {
+                loginBtn.disabled = true;
+                return false;
+            }
+        }
+
+        // Real-time validation
+        emailInput.addEventListener('input', validateForm);
+        passwordInput.addEventListener('input', validateForm);
+
+        // Form submission
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // Show loading state
+            btnText.style.display = 'none';
+            btnLoading.style.display = 'inline';
+            loginBtn.disabled = true;
+
+            // Add a small delay to show loading state
+            setTimeout(() => {
+                this.submit();
+            }, 500);
+        });
+
+        // Initial validation
+        document.addEventListener('DOMContentLoaded', function() {
+            validateForm();
+
+            // Auto-focus email field
+            emailInput.focus();
+
+            // Add shake animation on incorrect credentials (if error message exists)
+            const errorAlert = document.querySelector('.alert-danger');
+            if (errorAlert) {
+                form.classList.add('shake');
+                setTimeout(() => {
+                    form.classList.remove('shake');
+                }, 500);
+
+                // Clear password field on error
+                passwordInput.value = '';
+                passwordInput.focus();
+            }
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Ctrl+Enter to submit form
+            if (e.ctrlKey && e.key === 'Enter') {
+                e.preventDefault();
+                if (!loginBtn.disabled) {
+                    form.dispatchEvent(new Event('submit'));
+                }
+            }
+
+            // Escape to clear form
+            if (e.key === 'Escape') {
+                emailInput.value = '';
+                passwordInput.value = '';
+                emailInput.focus();
+            }
+        });
+
+        // Show password on Alt+P (for admin convenience during development)
+        let passwordVisible = false;
+        document.addEventListener('keydown', function(e) {
+            if (e.altKey && e.key === 'p') {
+                e.preventDefault();
+                passwordVisible = !passwordVisible;
+                passwordInput.type = passwordVisible ? 'text' : 'password';
+
+                // Show temporary notification
+                const notification = document.createElement('div');
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: ${passwordVisible ? '#dc3545' : '#28a745'};
+                    color: white;
+                    padding: 8px 12px;
+                    border-radius: 5px;
+                    font-size: 12px;
+                    z-index: 1000;
+                    animation: fadeIn 0.3s;
+                `;
+                notification.textContent = passwordVisible ?
+                    'Password visible (Alt+P to hide)' :
+                    'Password hidden (Alt+P to show)';
+                document.body.appendChild(notification);
+
+                setTimeout(() => {
+                    notification.style.opacity = '0';
+                    setTimeout(() => notification.remove(), 300);
+                }, 2000);
+            }
+        });
+
+        // Input focus effects
+        const inputs = document.querySelectorAll('input');
+        inputs.forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentElement.style.transform = 'translateY(-2px)';
+            });
+
+            input.addEventListener('blur', function() {
+                this.parentElement.style.transform = 'translateY(0)';
+            });
+        });
+
+        // Prevent browser autofill styling issues
+        setTimeout(() => {
+            if (emailInput.matches(':-webkit-autofill') || emailInput.matches(':-moz-autofill')) {
+                emailInput.style.backgroundColor = 'var(--white)';
+            }
+            if (passwordInput.matches(':-webkit-autofill') || passwordInput.matches(':-moz-autofill')) {
+                passwordInput.style.backgroundColor = 'var(--white)';
+            }
+        }, 100);
+    </script>
+</body>
+</html>
