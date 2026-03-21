@@ -21,6 +21,11 @@ A comprehensive web application for a Nigerian truck dealership that allows user
 
 ---
 
+
+<img width="1366" height="728" alt="Becca Treats - Premium Flavours Delivered and 1 more page - Personal - Microsoft​ Edge 21_03_2026 18_06_38" src="https://github.com/user-attachments/assets/487ffd19-c727-4398-a6cc-d36b72f0937e" />
+
+
+
 ## 🚀 Overview
 
 HeavyHaul Motors is a full-featured e-commerce platform specializing in heavy-duty trucks. The platform enables users to:
